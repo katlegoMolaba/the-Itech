@@ -1,32 +1,82 @@
-const products = [
-      { name: "iPhone 11 (64GB, Red)", price: 6500, img: "https://via.placeholder.com/280x200?text=iPhone+11+Red" },
-      { name: "iPhone 12 (128GB, Blue)", price: 7200, img: "https://via.placeholder.com/280x200?text=iPhone+12+Blue" },
-      { name: "iPhone 13 (256GB, Black)", price: 7800, img: "https://via.placeholder.com/280x200?text=iPhone+13+Black" },
-      { name: "iPhone 14 (256GB, White)", price: 8500, img: "https://via.placeholder.com/280x200?text=iPhone+14+White" },
-      { name: "iPhone 15 (512GB, Silver)", price: 9200, img: "https://via.placeholder.com/280x200?text=iPhone+15+Silver" },
-      { name: "Samsung Galaxy S21", price: 5800, img: "https://via.placeholder.com/280x200?text=Samsung+Galaxy+S21" },
-      { name: "Huawei P30", price: 4200, img: "https://via.placeholder.com/280x200?text=Huawei+P30" }
-    ];
+// iTech.js
 
-    const productsGrid = document.querySelector('.products-grid');
+// Configuration constants
+const API_BASE_URL = 'https://api.example.com';
 
-    products.forEach(product => {
-      const card = document.createElement('article');
-      card.className = 'product-card';
-      card.setAttribute('tabindex', '0');
-      card.setAttribute('role', 'listitem');
+// Error handling
+async function fetchData(url) {
+    try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Network response was not ok');
+        return await response.json();
+    } catch (error) {
+        console.error('Fetch error:', error);
+    }
+}
 
-      card.innerHTML = `
-        <img src="${product.img}" alt="${product.name}" />
-        <div class="product-info">
-          <h4>${product.name}</h4>
-          <p>R${product.price.toLocaleString()}</p>
-        </div>
-      `;
+// Search/filter functionality
+function searchProducts(products, query) {
+    return products.filter(product => product.name.toLowerCase().includes(query.toLowerCase()));
+}
 
-      card.addEventListener('click', () => {
-        alert('Thanks for showing interest! Message us on WhatsApp to place your order.');
-      });
+// Shopping cart functionality
+let cart = [];
+function addToCart(product) {
+    cart.push(product);
+    updateCartUI();
+}
+function updateCartUI() {
+    console.log('Cart updated:', cart);
+}
 
-      productsGrid.appendChild(card);
+// Sorting function
+function sortProducts(products, key) {
+    return products.sort((a, b) => (a[key] > b[key]) ? 1 : -1);
+}
+
+// Accessibility features
+function setAccessibilityAttributes(element) {
+    element.setAttribute('aria-label', 'Product name');
+}
+
+// WhatsApp integration
+function shareOnWhatsApp(product) {
+    const message = `Check out this product: ${product.name}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`);
+}
+
+// Displaying product details
+function displayProductDetails(product) {
+    console.log('Product details:', product);
+}
+
+// Loading state management
+function toggleLoadingState(isLoading) {
+    const loader = document.getElementById('loader');
+    loader.style.display = isLoading ? 'block' : 'none';
+}
+
+// Responsive images setup
+function setupResponsiveImages(images) {
+    images.forEach(image => {
+        image.src = `${image.src}?w=600`; // Example for responsive image sizing
     });
+}
+
+// Event delegation example
+document.addEventListener('click', function(event) {
+    if (event.target.matches('.add-to-cart')) {
+        const product = event.target.dataset.product;
+        addToCart(product);
+    }
+});
+
+// Initialize application
+async function init() {
+    toggleLoadingState(true);
+    const products = await fetchData(`${API_BASE_URL}/products`);
+    toggleLoadingState(false);
+    displayProducts(products);
+}
+
+init();
